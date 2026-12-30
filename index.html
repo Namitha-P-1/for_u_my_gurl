@@ -1,647 +1,206 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>For Nandana ✨ Happy New Year 2027</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
-                        sans: ['"Inter"', 'system-ui', 'sans-serif'],
-                    },
-                    colors: {
-                        cream: '#FFFDF8',
-                        creamDark: '#F6F0E4',
-                        goldSoft: '#F3DFB0',
-                        gold: '#D4A346',
-                        goldDeep: '#B28228',
-                        crimsonLight: '#C53030',
-                        crimson: '#9B1B30',
-                        crimsonDark: '#6B0F1A',
-                        ink: '#2D3748',
-                    }
-                }
-            }
-        };
-    </script>
-
-    <style>
-        body {
-            background: linear-gradient(135deg, #FFFDF8 0%, #FCF6EC 50%, #F9EFE0 100%);
-            min-height: 100vh;
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        /* Ambient twinkling stars */
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.2; transform: scale(0.85); }
-            50% { opacity: 1; transform: scale(1.18); }
-        }
-        .star-twinkle {
-            animation: twinkle var(--duration, 3s) ease-in-out infinite;
-            animation-delay: var(--delay, 0s);
-        }
-
-        /* Gentle floating animation for closed envelope */
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-7px); }
-        }
-        .animate-float {
-            animation: floatSlow 4.2s ease-in-out infinite;
-        }
-
-        /* 3D Red Envelope flap animation */
-        .envelope-wrapper {
-            perspective: 1200px;
-        }
-
-        .envelope-flap {
-            transform-origin: top center;
-            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.35s;
-            transform-style: preserve-3d;
-        }
-
-        .envelope-box.is-open .envelope-flap {
-            transform: rotateX(180deg);
-            z-index: 5;
-        }
-
-        /* Gold Wax Seal pop-off animation */
-        .wax-seal-btn {
-            background: radial-gradient(circle at 30% 30%, #F8E6B0, #D4A346 65%, #A67920 100%);
-            box-shadow: 0 6px 18px rgba(107, 15, 26, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.65);
-            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
-        }
-
-        .envelope-box.is-open .wax-seal-btn {
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(1.35) rotate(18deg);
-            pointer-events: none;
-        }
-
-        /* Envelope fade/drop out after opening */
-        #envelopeStage {
-            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
-        }
-        #envelopeStage.stage-hidden {
-            opacity: 0;
-            transform: translateY(35px) scale(0.94);
-            pointer-events: none;
-        }
-
-        /* Pop-up Card reveal animation */
-        #cardStage {
-            opacity: 0;
-            transform: translateY(32px) scale(0.95);
-            transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
-            pointer-events: none;
-        }
-        #cardStage.is-visible {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            pointer-events: auto;
-        }
-
-        /* Soft textured cream letter paper */
-        .paper-card {
-            background-color: #FFFDF8;
-            background-image: radial-gradient(rgba(212, 163, 70, 0.08) 1px, transparent 0);
-            background-size: 22px 22px;
-        }
-
-        /* Confetti canvas overlay — always non-blocking */
-        #sparkleCanvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 60;
-        }
-    </style>
-</head>
-<body class="font-sans text-ink antialiased relative flex flex-col items-center justify-center p-4 sm:p-6 md:p-8">
-
-    <!-- Background Decorative Twinkling Stars (non-blocking) -->
-    <div id="starField" class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true"></div>
-
-    <!-- Canvas for Gold & Crimson Sparkle Bursts (non-blocking) -->
-    <canvas id="sparkleCanvas" aria-hidden="true"></canvas>
-
-    <!-- Main Container -->
-    <main class="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center justify-center min-h-[82vh]">
-
-        <!-- Top Badge -->
-        <div class="mb-6 text-center">
-            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-sm border border-goldSoft shadow-sm text-xs font-semibold tracking-widest uppercase text-crimson">
-                <span>✦</span> Happy New Year 2027 <span>✦</span>
-            </span>
-        </div>
-
-        <!-- Stage 1: Interactive Sealed Red Envelope -->
-        <section id="envelopeStage" class="w-full flex flex-col items-center justify-center">
-            <div class="envelope-wrapper w-full max-w-[340px] sm:max-w-[400px] animate-float" id="envelopeWrapper">
-                <div
-                    id="envelopeBox"
-                    role="button"
-                    tabindex="0"
-                    aria-label="Tap to open New Year 2027 red envelope for Nandana"
-                    class="envelope-box relative w-full aspect-[3/2] bg-gradient-to-b from-crimsonLight via-crimson to-crimsonDark rounded-2xl shadow-[0_24px_55px_-12px_rgba(107,15,26,0.48)] border-2 border-gold/85 cursor-pointer group select-none overflow-visible"
-                >
-                    <!-- Gold inner lining & peeking letter -->
-                    <div class="absolute inset-x-3 top-2.5 bottom-3 bg-gradient-to-b from-[#F5E1A4] via-[#EAD086] to-[#D4A346] rounded-xl p-1.5 z-10 shadow-inner pointer-events-none">
-                        <div class="w-full h-full bg-cream rounded-lg border border-gold/50 flex flex-col items-center justify-center p-4">
-                            <p class="font-serif italic text-crimson/85 text-sm">A little note for 2027...</p>
-                        </div>
-                    </div>
-
-                    <!-- Envelope Bottom & Side Flaps -->
-                    <svg class="absolute inset-0 w-full h-full z-20 rounded-2xl pointer-events-none" viewBox="0 0 360 240" preserveAspectRatio="none">
-                        <!-- Left flap -->
-                        <polygon points="0,0 180,130 0,240" fill="#8C1628" stroke="#D4A346" stroke-width="1.2" stroke-opacity="0.7"/>
-                        <!-- Right flap -->
-                        <polygon points="360,0 180,130 360,240" fill="#801424" stroke="#D4A346" stroke-width="1.2" stroke-opacity="0.7"/>
-                        <!-- Bottom flap -->
-                        <polygon points="0,240 180,115 360,240" fill="#A61C31" stroke="#E8C675" stroke-width="1.6"/>
-                    </svg>
-
-                    <!-- Animated Top Triangular Flap -->
-                    <div id="envelopeFlap" class="envelope-flap absolute top-0 left-0 w-full h-[58%] z-30 pointer-events-none">
-                        <svg class="w-full h-full drop-shadow-md" viewBox="0 0 360 140" preserveAspectRatio="none">
-                            <polygon points="0,0 360,0 180,132" fill="#B22036" stroke="#E8C675" stroke-width="2"/>
-                        </svg>
-                    </div>
-
-                    <!-- Circular Gold Wax Seal stamped with "2027" -->
-                    <button
-                        id="waxSealBtn"
-                        type="button"
-                        aria-label="Break wax seal and open envelope"
-                        class="wax-seal-btn absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 z-40 w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full flex flex-col items-center justify-center border-2 border-cream/90 cursor-pointer hover:scale-110 active:scale-95"
-                    >
-                        <span class="text-crimsonDark text-[9px] leading-none mb-0.5">✦</span>
-                        <span class="font-serif font-bold text-crimsonDark text-sm sm:text-base tracking-wider leading-none">2027</span>
-                    </button>
-
-                    <!-- Envelope Front Label -->
-                    <div class="absolute bottom-4 inset-x-0 text-center z-30 pointer-events-none">
-                        <p class="font-serif font-semibold text-lg sm:text-xl text-cream tracking-wide drop-shadow-sm">
-                            For Nandana <span class="text-goldSoft">✨</span>
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tap to Open CTA Button -->
-            <button
-                id="openBtn"
-                type="button"
-                class="mt-8 px-8 py-3.5 rounded-full bg-gradient-to-r from-crimson via-[#B22036] to-gold text-white font-medium text-sm sm:text-base tracking-wide shadow-[0_12px_28px_-6px_rgba(155,27,48,0.45)] hover:shadow-[0_16px_32px_-6px_rgba(212,163,70,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 flex items-center gap-2 cursor-pointer"
-            >
-                <span>Tap to Open</span>
-                <span class="text-lg">🧧</span>
-            </button>
-            <p class="mt-3 text-xs text-ink/55">A tiny pop-up surprise from Namitha</p>
-        </section>
-
-        <!-- Stage 2: Layered Pop-Up New Year Card -->
-        <section id="cardStage" class="w-full hidden">
-            <div class="relative mx-auto w-full">
-                <!-- Decorative angled backing card for pop-up depth -->
-                <div class="hidden sm:block absolute -inset-2 bg-gradient-to-br from-crimson/15 via-goldSoft/65 to-crimson/15 rounded-[28px] -rotate-1 border border-gold/45 shadow-lg pointer-events-none" aria-hidden="true"></div>
-
-                <!-- Main Letter Card -->
-                <article class="paper-card relative rounded-[24px] border-2 border-goldSoft shadow-[0_24px_60px_-15px_rgba(107,15,26,0.2)] p-6 sm:p-10 md:p-12 overflow-hidden">
-                    <!-- Soft Corner Accents -->
-                    <div class="absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-goldSoft/65 to-transparent rounded-bl-full pointer-events-none" aria-hidden="true"></div>
-                    <div class="absolute bottom-0 left-0 w-28 h-28 bg-gradient-to-tr from-crimson/10 to-transparent rounded-tr-full pointer-events-none" aria-hidden="true"></div>
-
-                    <!-- Card Header -->
-                    <header class="relative text-center border-b border-goldSoft/70 pb-6 mb-6">
-                        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-crimson/10 border border-gold/60 text-crimson text-xl mb-3 shadow-sm">
-                            ✦
-                        </div>
-                        <p class="text-xs uppercase tracking-[0.22em] text-crimson font-semibold mb-1.5">Happy New Year 2027</p>
-                        <h1 id="displayGreeting" class="font-serif text-2xl sm:text-4xl font-bold text-ink leading-tight">
-                            Dear Nandana,
-                        </h1>
-                    </header>
-
-                    <!-- Card Body Message -->
-                    <div id="displayMessage" class="relative space-y-4 text-ink/85 text-sm sm:text-base leading-relaxed font-normal whitespace-pre-line"></div>
-
-                    <!-- Optional P.S. / Extra Line Highlight Box -->
-                    <div id="extraLineContainer" class="relative mt-5 p-4 rounded-xl bg-crimson/5 border border-gold/40 hidden">
-                        <p id="displayExtraLine" class="font-serif italic text-crimson text-sm sm:text-base text-center"></p>
-                    </div>
-
-                    <!-- Wishes Pills -->
-                    <div class="relative mt-7 flex flex-wrap items-center justify-center gap-2">
-                        <span class="px-3 py-1 rounded-full bg-creamDark/85 border border-goldSoft text-xs text-goldDeep font-medium">✨ Endless Joy</span>
-                        <span class="px-3 py-1 rounded-full bg-crimson/10 border border-crimson/20 text-xs text-crimson font-medium">🧧 Good Fortune</span>
-                        <span class="px-3 py-1 rounded-full bg-creamDark/85 border border-goldSoft text-xs text-goldDeep font-medium">💛 Big Dreams</span>
-                    </div>
-
-                    <!-- Card Signature Footer -->
-                    <footer class="relative mt-8 pt-6 border-t border-goldSoft/70 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-                        <div class="text-center sm:text-left">
-                            <p class="text-xs uppercase tracking-widest text-ink/45 mb-1">Always cheering for you</p>
-                            <p id="displaySignature" class="font-serif italic text-xl sm:text-2xl text-crimson font-semibold">
-                                With all my love, Namitha
-                            </p>
-                        </div>
-                        <div class="text-center sm:text-right text-xs text-goldDeep font-medium">
-                            2027 • Made with love
-                        </div>
-                    </footer>
-                </article>
-            </div>
-
-            <!-- Controls Bar (Crimson & Gold) -->
-            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <button id="replayBtn" type="button" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-crimson to-[#B22036] text-white font-medium text-sm shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center gap-2 cursor-pointer">
-                    <span>↺</span>
-                    <span>Replay Pop-Up</span>
-                </button>
-
-                <button id="sparkleBtn" type="button" class="px-5 py-2.5 rounded-full bg-white/95 hover:bg-white border border-gold text-goldDeep font-medium text-sm shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center gap-2 cursor-pointer">
-                    <span>✨</span>
-                    <span>Sparkle Burst</span>
-                </button>
-
-                <button id="editBtn" type="button" class="px-5 py-2.5 rounded-full bg-crimson/10 hover:bg-crimson/15 border border-crimson/30 text-crimson font-medium text-sm shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center gap-2 cursor-pointer">
-                    <span>✎</span>
-                    <span>Edit Note</span>
-                </button>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Edit Note Modal -->
-    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/35 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-        <div class="w-full max-w-lg bg-cream rounded-3xl border-2 border-goldSoft shadow-2xl overflow-hidden">
-            <div class="px-6 py-4 bg-gradient-to-r from-crimson/10 to-creamDark border-b border-goldSoft flex items-center justify-between">
-                <h2 id="modalTitle" class="font-serif text-xl font-semibold text-crimson">Edit Your Note ✨</h2>
-                <button id="closeModalBtn" type="button" aria-label="Close edit modal" class="w-8 h-8 rounded-full flex items-center justify-center text-ink/60 hover:text-ink hover:bg-white/80 transition cursor-pointer">
-                    ✕
-                </button>
-            </div>
-
-            <form id="editForm" class="p-6 space-y-4">
-                <div>
-                    <label for="inputGreeting" class="block text-xs font-semibold uppercase tracking-wider text-ink/65 mb-1.5">Greeting</label>
-                    <input id="inputGreeting" type="text" class="w-full px-4 py-2.5 rounded-xl bg-white border border-goldSoft focus:border-crimson focus:ring-2 focus:ring-goldSoft/60 outline-none text-sm transition" required>
-                </div>
-
-                <div>
-                    <label for="inputMessage" class="block text-xs font-semibold uppercase tracking-wider text-ink/65 mb-1.5">Your New Year Message</label>
-                    <textarea id="inputMessage" rows="6" class="w-full px-4 py-2.5 rounded-xl bg-white border border-goldSoft focus:border-crimson focus:ring-2 focus:ring-goldSoft/60 outline-none text-sm leading-relaxed resize-y transition" required></textarea>
-                </div>
-
-                <div>
-                    <label for="inputExtraLine" class="block text-xs font-semibold uppercase tracking-wider text-ink/65 mb-1.5">Optional P.S. / Extra Line</label>
-                    <input id="inputExtraLine" type="text" placeholder="e.g., Let's plan a coffee & shopping date soon!" class="w-full px-4 py-2.5 rounded-xl bg-white border border-goldSoft focus:border-crimson focus:ring-2 focus:ring-goldSoft/60 outline-none text-sm transition">
-                </div>
-
-                <div>
-                    <label for="inputSignature" class="block text-xs font-semibold uppercase tracking-wider text-ink/65 mb-1.5">Closing / Sign-off</label>
-                    <input id="inputSignature" type="text" class="w-full px-4 py-2.5 rounded-xl bg-white border border-goldSoft focus:border-crimson focus:ring-2 focus:ring-goldSoft/60 outline-none text-sm transition" required>
-                </div>
-
-                <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
-                    <button id="resetDefaultBtn" type="button" class="text-xs font-medium text-crimson hover:underline cursor-pointer">
-                        Reset to default message
-                    </button>
-                    <div class="flex items-center gap-2">
-                        <button id="cancelModalBtn" type="button" class="px-4 py-2 rounded-full border border-slate-200 text-ink/70 text-sm font-medium hover:bg-slate-50 transition cursor-pointer">
-                            Cancel
-                        </button>
-                        <button type="submit" class="px-6 py-2 rounded-full bg-gradient-to-r from-crimson to-gold text-white text-sm font-medium shadow-md hover:shadow-lg transition cursor-pointer">
-                            Save Changes
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-5 py-2.5 rounded-full bg-crimsonDark text-cream text-xs sm:text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
-        Note updated ✨
-    </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const STORAGE_KEY = 'nandana_new_year_2027_note_v2';
-
-            const DEFAULT_NOTE = {
-                greeting: 'Dear Nandana,',
-                message: `Happy New Year 2027! ✨\n\nAs we step into a brand new year, I just wanted to pause and tell you how truly grateful I am to have you as my sister. Thank you for all the laughter, the little talks, the shared secrets, and for always being my safe place through every high and low.\n\nI hope 2027 brings you soft mornings, exciting new adventures, big dreams coming true, and all the happiness your heart can hold. Keep shining the way you always do—you deserve nothing less than the very best.\n\nNo matter where this year takes us, remember I’m always right here cheering you on.`,
-                extraLine: 'P.S. Here’s to more spontaneous memories and laughs together in 2027! 💛',
-                signature: 'With all my love, Namitha'
-            };
-
-            let currentNote = { ...DEFAULT_NOTE };
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    if (parsed && parsed.greeting && parsed.message && parsed.signature) {
-                        currentNote = { ...DEFAULT_NOTE, ...parsed };
-                    }
-                }
-            } catch (err) {
-                console.warn('Could not load saved note:', err);
-            }
-
-            // DOM references
-            const envelopeStage = document.getElementById('envelopeStage');
-            const envelopeWrapper = document.getElementById('envelopeWrapper');
-            const envelopeBox = document.getElementById('envelopeBox');
-            const waxSealBtn = document.getElementById('waxSealBtn');
-            const openBtn = document.getElementById('openBtn');
-
-            const cardStage = document.getElementById('cardStage');
-            const displayGreeting = document.getElementById('displayGreeting');
-            const displayMessage = document.getElementById('displayMessage');
-            const extraLineContainer = document.getElementById('extraLineContainer');
-            const displayExtraLine = document.getElementById('displayExtraLine');
-            const displaySignature = document.getElementById('displaySignature');
-
-            const replayBtn = document.getElementById('replayBtn');
-            const sparkleBtn = document.getElementById('sparkleBtn');
-            const editBtn = document.getElementById('editBtn');
-
-            const editModal = document.getElementById('editModal');
-            const closeModalBtn = document.getElementById('closeModalBtn');
-            const cancelModalBtn = document.getElementById('cancelModalBtn');
-            const resetDefaultBtn = document.getElementById('resetDefaultBtn');
-            const editForm = document.getElementById('editForm');
-
-            const inputGreeting = document.getElementById('inputGreeting');
-            const inputMessage = document.getElementById('inputMessage');
-            const inputExtraLine = document.getElementById('inputExtraLine');
-            const inputSignature = document.getElementById('inputSignature');
-
-            const toast = document.getElementById('toast');
-            const starField = document.getElementById('starField');
-            const canvas = document.getElementById('sparkleCanvas');
-            const ctx = canvas.getContext('2d');
-
-            let isOpening = false;
-            let particles = [];
-            let animationFrameId = null;
-
-            function renderNote() {
-                displayGreeting.textContent = currentNote.greeting;
-                displayMessage.textContent = currentNote.message;
-                displaySignature.textContent = currentNote.signature;
-
-                if (currentNote.extraLine && currentNote.extraLine.trim() !== '') {
-                    displayExtraLine.textContent = currentNote.extraLine.trim();
-                    extraLineContainer.classList.remove('hidden');
-                } else {
-                    extraLineContainer.classList.add('hidden');
-                }
-            }
-
-            function showToast(text) {
-                toast.textContent = text;
-                toast.classList.remove('opacity-0', 'translate-y-2');
-                toast.classList.add('opacity-100', 'translate-y-0');
-                setTimeout(() => {
-                    toast.classList.add('opacity-0', 'translate-y-2');
-                    toast.classList.remove('opacity-100', 'translate-y-0');
-                }, 2400);
-            }
-
-            function createStarField() {
-                const count = 36;
-                const colors = ['#D4A346', '#F3DFB0', '#C53030', '#E8C675'];
-                const symbols = ['✦', '✧', '•', '⋆'];
-                const frag = document.createDocumentFragment();
-
-                for (let i = 0; i < count; i++) {
-                    const star = document.createElement('span');
-                    star.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-                    star.className = 'absolute star-twinkle select-none';
-                    star.style.left = `${Math.random() * 96 + 2}%`;
-                    star.style.top = `${Math.random() * 96 + 2}%`;
-                    star.style.fontSize = `${Math.random() * 12 + 8}px`;
-                    star.style.color = colors[Math.floor(Math.random() * colors.length)];
-                    star.style.setProperty('--duration', `${Math.random() * 3 + 2.4}s`);
-                    star.style.setProperty('--delay', `${Math.random() * 3.5}s`);
-                    frag.appendChild(star);
-                }
-                starField.appendChild(frag);
-            }
-
-            function resizeCanvas() {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            }
-
-            class Particle {
-                constructor(x, y) {
-                    this.x = x;
-                    this.y = y;
-                    const angle = Math.random() * Math.PI * 2;
-                    const speed = Math.random() * 8 + 2.5;
-                    this.vx = Math.cos(angle) * speed;
-                    this.vy = Math.sin(angle) * speed - 3.5;
-                    this.gravity = 0.14;
-                    this.drag = 0.985;
-                    this.size = Math.random() * 7 + 4;
-                    this.rotation = Math.random() * Math.PI * 2;
-                    this.rotationSpeed = (Math.random() - 0.5) * 0.22;
-                    this.alpha = 1;
-                    this.decay = Math.random() * 0.012 + 0.008;
-                    const palette = ['#D4A346', '#F3DFB0', '#9B1B30', '#C53030', '#FFFDF8', '#E8C675'];
-                    this.color = palette[Math.floor(Math.random() * palette.length)];
-                    this.shape = Math.random() > 0.45 ? 'star' : 'confetti';
-                }
-
-                update() {
-                    this.vx *= this.drag;
-                    this.vy *= this.drag;
-                    this.vy += this.gravity;
-                    this.x += this.vx;
-                    this.y += this.vy;
-                    this.rotation += this.rotationSpeed;
-                    this.alpha -= this.decay;
-                }
-
-                draw(context) {
-                    context.save();
-                    context.globalAlpha = Math.max(this.alpha, 0);
-                    context.translate(this.x, this.y);
-                    context.rotate(this.rotation);
-                    context.fillStyle = this.color;
-
-                    if (this.shape === 'star') {
-                        context.beginPath();
-                        for (let i = 0; i < 4; i++) {
-                            context.lineTo(0, -this.size);
-                            context.quadraticCurveTo(0, 0, this.size, 0);
-                            context.rotate(Math.PI / 2);
-                        }
-                        context.closePath();
-                        context.fill();
-                    } else {
-                        context.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
-                    }
-                    context.restore();
-                }
-            }
-
-            function triggerSparkleBurst(x = window.innerWidth / 2, y = window.innerHeight / 2, count = 75) {
-                for (let i = 0; i < count; i++) {
-                    particles.push(new Particle(x, y));
-                }
-                if (!animationFrameId) {
-                    animateParticles();
-                }
-            }
-
-            function animateParticles() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                particles = particles.filter(p => p.alpha > 0);
-                particles.forEach(p => {
-                    p.update();
-                    p.draw(ctx);
-                });
-
-                if (particles.length > 0) {
-                    animationFrameId = requestAnimationFrame(animateParticles);
-                } else {
-                    animationFrameId = null;
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                }
-            }
-
-            function openEnvelope(e) {
-                if (e) e.stopPropagation();
-                if (isOpening) return;
-                isOpening = true;
-
-                envelopeWrapper.classList.remove('animate-float');
-                envelopeBox.classList.add('is-open');
-
-                const rect = envelopeBox.getBoundingClientRect();
-                triggerSparkleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 85);
-
-                setTimeout(() => {
-                    envelopeStage.classList.add('stage-hidden');
-                    setTimeout(() => {
-                        envelopeStage.classList.add('hidden');
-                        cardStage.classList.remove('hidden');
-                        // Force reflow so transition always runs smoothly
-                        void cardStage.offsetWidth;
-                        cardStage.classList.add('is-visible');
-                        isOpening = false;
-                    }, 420);
-                }, 620);
-            }
-
-            function replayPopUp() {
-                cardStage.classList.remove('is-visible');
-                setTimeout(() => {
-                    cardStage.classList.add('hidden');
-                    envelopeBox.classList.remove('is-open');
-                    envelopeStage.classList.remove('hidden');
-                    void envelopeStage.offsetWidth;
-                    envelopeStage.classList.remove('stage-hidden');
-                    envelopeWrapper.classList.add('animate-float');
-                    isOpening = false;
-                }, 400);
-            }
-
-            function openEditModal() {
-                inputGreeting.value = currentNote.greeting;
-                inputMessage.value = currentNote.message;
-                inputExtraLine.value = currentNote.extraLine || '';
-                inputSignature.value = currentNote.signature;
-                editModal.classList.remove('hidden');
-                editModal.classList.add('flex');
-            }
-
-            function closeEditModal() {
-                editModal.classList.add('hidden');
-                editModal.classList.remove('flex');
-            }
-
-            // Event Listeners
-            openBtn.addEventListener('click', openEnvelope);
-            waxSealBtn.addEventListener('click', openEnvelope);
-            envelopeBox.addEventListener('click', openEnvelope);
-            envelopeBox.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    openEnvelope();
-                }
-            });
-
-            replayBtn.addEventListener('click', replayPopUp);
-
-            sparkleBtn.addEventListener('click', () => {
-                const rect = sparkleBtn.getBoundingClientRect();
-                triggerSparkleBurst(rect.left + rect.width / 2, rect.top, 65);
-            });
-
-            editBtn.addEventListener('click', openEditModal);
-            closeModalBtn.addEventListener('click', closeEditModal);
-            cancelModalBtn.addEventListener('click', closeEditModal);
-            editModal.addEventListener('click', (e) => {
-                if (e.target === editModal) closeEditModal();
-            });
-
-            editForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                currentNote = {
-                    greeting: inputGreeting.value.trim() || DEFAULT_NOTE.greeting,
-                    message: inputMessage.value.trim() || DEFAULT_NOTE.message,
-                    extraLine: inputExtraLine.value.trim(),
-                    signature: inputSignature.value.trim() || DEFAULT_NOTE.signature
-                };
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentNote));
-                } catch (err) {
-                    console.warn('Could not save note:', err);
-                }
-                renderNote();
-                closeEditModal();
-                triggerSparkleBurst(window.innerWidth / 2, window.innerHeight * 0.45, 50);
-                showToast('Note updated ✨');
-            });
-
-            resetDefaultBtn.addEventListener('click', () => {
-                inputGreeting.value = DEFAULT_NOTE.greeting;
-                inputMessage.value = DEFAULT_NOTE.message;
-                inputExtraLine.value = DEFAULT_NOTE.extraLine;
-                inputSignature.value = DEFAULT_NOTE.signature;
-                showToast('Restored default message');
-            });
-
-            window.addEventListener('resize', resizeCanvas);
-
-            // Initialize
-            resizeCanvas();
-            createStarField();
-            renderNote();
-        });
-    </script>
-</body>
-</html>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>A New Year Surprise for Hathy ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Quicksand:wght@400;500;600;700&family=Great+Vibes&family=Marcellus&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --crimson-dark: #801018;
+      --crimson: #a61c24;
+      --crimson-light: #c92a34;
+      --gold-dark: #b8860b;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --cream-bg: #fdfaf2;
+      --paper-bg: #fffdf9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: radial-gradient(circle at center, #fdf8ed 0%, #f7eccb 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 20px;
+      color: #332211;
+      position: relative;
+    }
+
+    /* Ambient Festive Background Decor */
+    .sparkle-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.85;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(212, 175, 55, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 50% 15%, rgba(166, 28, 36, 0.05) 0%, transparent 35%);
+    }
+
+    .sparkle-dot {
+      position: absolute;
+      background: var(--gold);
+      border-radius: 50%;
+      animation: twinkle 3s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 0.9; transform: scale(1.3); }
+    }
+
+    /* Outer Wrapper */
+    .app-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 1500px;
+    }
+
+    /* Header text on Cover */
+    .cover-header {
+      text-align: center;
+      margin-bottom: 25px;
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .cover-header h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 3.2rem;
+      color: var(--crimson);
+      text-shadow: 1px 1px 2px rgba(212, 175, 55, 0.3);
+      margin-bottom: 4px;
+      letter-spacing: 1px;
+    }
+
+    .cover-header .subtitle {
+      font-family: 'Marcellus', serif;
+      font-size: 0.88rem;
+      color: var(--gold-dark);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* Envelope Stage */
+    .envelope-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-width: 440px;
+      margin: 0 auto;
+      z-index: 10;
+      transform-style: preserve-3d;
+      transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Envelope Body */
+    .envelope {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: var(--crimson);
+      border-radius: 12px;
+      box-shadow: 
+        0 15px 35px rgba(80, 10, 16, 0.35),
+        0 5px 15px rgba(0, 0, 0, 0.15),
+        inset 0 0 25px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.6s ease, box-shadow 0.6s ease;
+      overflow: visible;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+    }
+
+    .envelope:hover {
+      transform: translateY(-5px) scale(1.01);
+      box-shadow: 
+        0 22px 45px rgba(80, 10, 16, 0.45),
+        0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Gold Ornate Border on Cover */
+    .envelope-border {
+      position: absolute;
+      inset: 12px;
+      border: 2px double var(--gold);
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .envelope-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--gold);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .top-left { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+    .top-right { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+    .bottom-left { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+    .bottom-right { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+    /* Flaps */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 55%;
+      background: var(--crimson-dark);
+      clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+      border-bottom: 2px solid rgba(212, 175, 55, 0.4);
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 5;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    /* Inner Lining (revealed when open) */
+    .envelope-inner-lining {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 40%, #ffdf7a 0%, #d4af37 100%);
+      clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+      transform-origin: top center;
+      transform: scaleY(0.98);
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Pocket Front Fold (lower triangular shapes) */
+    .envelope-pocket {
+      position: absolute;
+      bottom: 0;
+      left: 0
