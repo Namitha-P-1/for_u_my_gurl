@@ -19,7 +19,6 @@
       --paper-bg: #fffdf9;
     }
 
-    /* Fixed: changed '-' to '*' */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -211,7 +210,7 @@
       opacity: 1;
     }
 
-    /* Pocket Front Fold (completed from cutoff) */
+    /* Pocket Front Fold */
     .envelope-pocket {
       position: absolute;
       bottom: 0;
@@ -263,14 +262,14 @@
       height: 82%;
       background: var(--paper-bg);
       border-radius: 10px;
-      padding: 24px 20px;
+      padding: 20px 18px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.2);
       border: 2px solid var(--gold);
       z-index: 2;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       text-align: center;
       transform: translateY(0) scale(0.95);
       opacity: 0;
@@ -328,6 +327,7 @@
 
     .close-btn {
       margin-top: 10px;
+      margin-bottom: 6px;
       padding: 6px 16px;
       background: var(--crimson);
       color: #fff;
@@ -365,15 +365,16 @@
         <div class="envelope-flap"></div>
 
         <div class="letter-card" onclick="event.stopPropagation()">
-          <div class="year-badge">✨ 2027 ✨</div>
+          <div class="year-badge">✨ Happy New Year 2027! ✨</div>
           <h2>Dearest Hathy,</h2>
           <p>
-            Wishing you a joyful, bright, and magical New Year! 
-            May this year bring you endless laughter, great health, 
-            new adventures, and every happiness your heart deserves.
+            As we step into a brand new year, I just wanted to pause and tell you how truly grateful I am to have you as my cute lil sissy. Thank you for all the weirdass behavior of urs, the little talks, the shared SECRETS, and for always being soo damn funny that u end up laughin to all my stupidity lol.
           </p>
           <p>
-            Thank you for being such a wonderful sister. Here’s to making even more amazing memories together!
+            I hope 2027 brings you soft mornings, exciting new adventures..EXCITING ONESS ..matlab not those shitty kinda adventures that you'd gone thru in 2026. Wanna see all ur big dreams coming true, and all the happiness your heart can hold. Keep shining the way you always do—you deserve nothing less than the very best, lemme not be obscure...U DESERVE THE BEST, in terms of every...so be mindful of the things u do atp , so that u dont end up repenting later.
+          </p>
+          <p>
+            Wel, no matter where this year takes us, remember I’m always right here cheering you on (for almost everything,except one which ur already pretty aware of lol ) !!!
           </p>
           <div class="signature">With lots of love ❤️</div>
           <button class="close-btn" onclick="closeEnvelope()">Close</button>
