@@ -19,6 +19,7 @@
       --paper-bg: #fffdf9;
     }
 
+    /* Fixed: changed '-' to '*' */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -92,6 +93,11 @@
       pointer-events: none;
     }
 
+    .cover-header.hide {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+
     .cover-header h1 {
       font-family: 'Great Vibes', cursive;
       font-size: 3.2rem;
@@ -124,7 +130,7 @@
 
     /* Envelope Body */
     .envelope {
-      position: absolute;
+      position: relative;
       width: 100%;
       height: 100%;
       background: var(--crimson);
@@ -136,7 +142,6 @@
       cursor: pointer;
       transform-style: preserve-3d;
       transition: transform 0.6s ease, box-shadow 0.6s ease;
-      overflow: visible;
       border: 1px solid rgba(212, 175, 55, 0.4);
     }
 
@@ -181,9 +186,14 @@
       clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
       border-bottom: 2px solid rgba(212, 175, 55, 0.4);
       transform-origin: top center;
-      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.4s;
       z-index: 5;
       box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
     }
 
     /* Inner Lining (revealed when open) */
@@ -191,16 +201,230 @@
       position: absolute;
       inset: 0;
       background: radial-gradient(circle at 50% 40%, #ffdf7a 0%, #d4af37 100%);
-      clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
-      transform-origin: top center;
-      transform: scaleY(0.98);
+      clip-path: polygon(0% 0%, 100% 0%, 50% 55%);
       z-index: 1;
       opacity: 0;
       transition: opacity 0.4s ease;
     }
 
-    /* Pocket Front Fold (lower triangular shapes) */
+    .envelope.open .envelope-inner-lining {
+      opacity: 1;
+    }
+
+    /* Pocket Front Fold (completed from cutoff) */
     .envelope-pocket {
       position: absolute;
       bottom: 0;
-      left: 0
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, var(--crimson-light) 0%, var(--crimson) 100%);
+      clip-path: polygon(0 100%, 0 40%, 50% 62%, 100% 40%, 100% 100%);
+      border-radius: 0 0 12px 12px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Wax Seal Button */
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 64px;
+      background: radial-gradient(circle at 30% 30%, #f7e7a9, var(--gold) 55%, var(--gold-dark));
+      border-radius: 50%;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--crimson-dark);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.6);
+      border: 2px solid #fff3c4;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .envelope.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.5);
+      pointer-events: none;
+    }
+
+    /* Pop-Up Letter Card */
+    .letter-card {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: 8%;
+      height: 82%;
+      background: var(--paper-bg);
+      border-radius: 10px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      border: 2px solid var(--gold);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transform: translateY(0) scale(0.95);
+      opacity: 0;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s, opacity 0.6s ease 0.3s, z-index 0s 0.4s;
+      overflow-y: auto;
+    }
+
+    .envelope.open .letter-card {
+      transform: translateY(-28%) scale(1.08);
+      opacity: 1;
+      z-index: 10;
+      box-shadow: 0 20px 50px rgba(80, 10, 16, 0.35);
+    }
+
+    .letter-card h2 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.3rem;
+      color: var(--crimson);
+      margin-bottom: 6px;
+    }
+
+    .letter-card .year-badge {
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      letter-spacing: 3px;
+      color: var(--gold-dark);
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .letter-card p {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: #3d2b1f;
+      margin-bottom: 14px;
+    }
+
+    .letter-card .signature {
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.8rem;
+      color: var(--crimson);
+      margin-top: 4px;
+    }
+
+    .hint-text {
+      margin-top: 22px;
+      font-family: 'Marcellus', serif;
+      font-size: 0.9rem;
+      color: var(--gold-dark);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: opacity 0.4s ease;
+    }
+
+    .close-btn {
+      margin-top: 10px;
+      padding: 6px 16px;
+      background: var(--crimson);
+      color: #fff;
+      border: 1px solid var(--gold);
+      border-radius: 20px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 480px) {
+      .cover-header h1 { font-size: 2.5rem; }
+      .envelope.open .letter-card {
+        transform: translateY(-20%) scale(1.04);
+      }
+      .letter-card h2 { font-size: 1.9rem; }
+      .letter-card p { font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sparkle-bg" id="sparkleBg"></div>
+
+  <div class="app-container">
+    <div class="cover-header" id="coverHeader">
+      <h1>Happy New Year, Hathy</h1>
+      <div class="subtitle">A Special Wish Just For You</div>
+    </div>
+
+    <div class="envelope-stage">
+      <div class="envelope" id="envelope" onclick="openEnvelope()">
+        <div class="envelope-inner-lining"></div>
+        <div class="envelope-flap"></div>
+
+        <div class="letter-card" onclick="event.stopPropagation()">
+          <div class="year-badge">✨ 2027 ✨</div>
+          <h2>Dearest Hathy,</h2>
+          <p>
+            Wishing you a joyful, bright, and magical New Year! 
+            May this year bring you endless laughter, great health, 
+            new adventures, and every happiness your heart deserves.
+          </p>
+          <p>
+            Thank you for being such a wonderful sister. Here’s to making even more amazing memories together!
+          </p>
+          <div class="signature">With lots of love ❤️</div>
+          <button class="close-btn" onclick="closeEnvelope()">Close</button>
+        </div>
+
+        <div class="envelope-pocket"></div>
+        <div class="envelope-border"></div>
+        <div class="envelope-corner top-left"></div>
+        <div class="envelope-corner top-right"></div>
+        <div class="envelope-corner bottom-left"></div>
+        <div class="envelope-corner bottom-right"></div>
+        <div class="wax-seal">2027</div>
+      </div>
+    </div>
+
+    <div class="hint-text" id="hintText">Tap the envelope to open ✨</div>
+  </div>
+
+  <script>
+    // Generate twinkling background sparkles
+    const sparkleBg = document.getElementById('sparkleBg');
+    for (let i = 0; i < 35; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'sparkle-dot';
+      const size = Math.random() * 5 + 2;
+      dot.style.width = `${size}px`;
+      dot.style.height = `${size}px`;
+      dot.style.top = `${Math.random() * 100}%`;
+      dot.style.left = `${Math.random() * 100}%`;
+      dot.style.animationDelay = `${Math.random() * 3}s`;
+      dot.style.animationDuration = `${2 + Math.random() * 3}s`;
+      sparkleBg.appendChild(dot);
+    }
+
+    const envelope = document.getElementById('envelope');
+    const coverHeader = document.getElementById('coverHeader');
+    const hintText = document.getElementById('hintText');
+
+    function openEnvelope() {
+      if (!envelope.classList.contains('open')) {
+        envelope.classList.add('open');
+        coverHeader.classList.add('hide');
+        hintText.style.opacity = '0';
+      }
+    }
+
+    function closeEnvelope() {
+      envelope.classList.remove('open');
+      coverHeader.classList.remove('hide');
+      hintText.style.opacity = '1';
+    }
+  </script>
+</body>
+</html>
